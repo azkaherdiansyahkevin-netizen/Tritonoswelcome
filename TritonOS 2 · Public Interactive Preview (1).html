@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TritonOS 2 · Public Interactive Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23F7F8FA'/%3E%3Cpath d='M 53 62 L 47 68 L 21 68 L 47 25 L 55 37' fill='none' stroke='%232B3D4B' stroke-width='8.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 36 56 L 48 39 L 72 39 L 66 51 L 79 68 L 64 68' fill='none' stroke='%232E5858' stroke-width='8.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-alabaster: #FFFFFF;
+      --bg-studio-mid: #F4F5F7;
+      --bg-studio-outer: #E4E8EE;
+      --bg-oled: #F7F8FA;
+      --ink-primary: #111318;
+      --ink-secondary: #525866;
+      --ink-muted: #667085;
+      --brand-navy: #2B3D4B;
+      --brand-teal: #2E5858;
+      --accent-azure: #0066FF;
+      --pill-bg: rgba(255, 255, 255, 0.90);
+      --pill-border: rgba(17, 19, 24, 0.09);
+      --pill-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        0 10px 28px -6px rgba(17, 19, 24, 0.10),
+        0 2px 6px -1px rgba(17, 19, 24, 0.05);
+      --device-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, var(--bg-alabaster) 0%, var(--bg-studio-mid) 58%, var(--bg-studio-outer) 100%);
+      color: var(--ink-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #top-dock {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 9px;
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      background: var(--pill-bg);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--pill-border);
+      border-radius: 26px;
+      box-shadow: var(--pill-shadow);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    body.is-fullscreen #top-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-18px);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: rgba(17, 19, 24, 0.06);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.is-active {
+      background: var(--brand-teal);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(46, 88, 88, 0.26);
+    }
+
+    .pill-btn.is-active:hover {
+      background: #254848;
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(17, 19, 24, 0.10);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .refract-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 8px;
+      border-radius: 999px;
+      background: rgba(17, 19, 24, 0.04);
+      border: 1px solid rgba(17, 19, 24, 0.04);
+    }
+
+    .refract-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .refract-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(17, 19, 24, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .refract-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(17, 19, 24, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .refract-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      background: var(--brand-teal);
+    }
+
+    .refract-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(17, 19, 24, 0.28);
+      cursor: pointer;
+    }
+
+    .refract-val {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .exit-full-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10000;
+      appearance: none;
+      border: 1px solid rgba(17, 19, 24, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 20px rgba(17, 19, 24, 0.12);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    body.is-fullscreen .exit-full-btn {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .studio-stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .studio-stage::before {
+      content: "";
+      position: absolute;
+      width: 720px;
+      height: 720px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -47%);
+      background: radial-gradient(
+        circle,
+        rgba(46, 88, 88, 0.065) 0%,
+        rgba(0, 102, 255, 0.04) 38%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.is-fullscreen .studio-stage {
+      justify-content: center;
+      background: var(--bg-oled);
+    }
+
+    body.is-fullscreen .studio-stage::before {
+      display: none;
+    }
+
+    .device-scaler {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: scale(var(--device-scale));
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    body.is-fullscreen .device-scaler {
+      transform-origin: center center;
+    }
+
+    .hardware-chassis {
+      position: relative;
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 64px;
+      background: linear-gradient(145deg, #DDDAD4 0%, #B0ADA6 30%, #888680 62%, #C5C2BB 100%);
+      box-shadow:
+        0 36px 74px -18px rgba(17, 19, 24, 0.26),
+        0 12px 26px -8px rgba(17, 19, 24, 0.13),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 2px rgba(17, 19, 24, 0.36);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hardware-chassis::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 61px;
+      border: 2.5px solid #191B1F;
+      pointer-events: none;
+      z-index: 6;
+      transition: border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hw-btn {
+      position: absolute;
+      background: linear-gradient(180deg, #CCC9C2, #8B8983);
+      border-radius: 2px;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .hw-btn-action { left: -3px; top: 132px; width: 3px; height: 28px; }
+    .hw-btn-vol-up { left: -3px; top: 184px; width: 3px; height: 54px; }
+    .hw-btn-vol-dn { left: -3px; top: 252px; width: 3px; height: 54px; }
+    .hw-btn-power  { right: -3px; top: 206px; width: 3px; height: 82px; }
+
+    body.is-pc-mode .hardware-chassis {
+      width: 1148px;
+      height: 728px;
+      padding: 14px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, #DDDAD4 0%, #B0ADA6 42%, #888680 74%, #C5C2BB 100%);
+    }
+
+    body.is-pc-mode .hardware-chassis::before {
+      border-radius: 23px;
+      border-width: 3px;
+    }
+
+    body.is-pc-mode .hw-btn {
+      opacity: 0;
+    }
+
+    .studio-cam-dot {
+      display: none;
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #1E242B;
+      box-shadow: inset 0 0 1px #38BDF8;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    body.is-pc-mode .studio-cam-dot {
+      display: block;
+    }
+
+    body.is-fullscreen .studio-cam-dot {
+      display: none !important;
+    }
+
+    .studio-stand {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    body.is-pc-mode .studio-stand {
+      display: flex;
+    }
+
+    body.is-fullscreen .studio-stand {
+      display: none !important;
+    }
+
+    .studio-stand-neck {
+      width: 148px;
+      height: 62px;
+      background: linear-gradient(180deg, #8D8B85 0%, #CECBC4 45%, #B0ADA6 100%);
+      box-shadow: inset 0 6px 12px rgba(17, 19, 24, 0.20);
+    }
+
+    .studio-stand-foot {
+      width: 284px;
+      height: 11px;
+      border-radius: 4px 4px 8px 8px;
+      background: linear-gradient(180deg, #DDDAD4 0%, #A4A19A 100%);
+      box-shadow: 0 10px 22px rgba(17, 19, 24, 0.20);
+    }
+
+    body.is-fullscreen .hardware-chassis {
+      padding: 0;
+      border-radius: 0;
+      background: var(--bg-oled);
+      box-shadow: none;
+    }
+
+    body.is-fullscreen .hardware-chassis::before,
+    body.is-fullscreen .hw-btn {
+      display: none;
+    }
+
+    .oled-screen {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 52px;
+      overflow: hidden;
+      background: var(--bg-oled);
+      box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.06);
+      touch-action: none;
+      cursor: grab;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .oled-screen:active {
+      cursor: grabbing;
+    }
+
+    body.is-pc-mode .oled-screen {
+      width: 1120px;
+      height: 700px;
+      border-radius: 13px;
+    }
+
+    body.is-fullscreen .oled-screen {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    #glassCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ios-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    body.is-pc-mode .ios-status-bar {
+      display: none;
+    }
+
+    .ios-time {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      width: 54px;
+      text-align: center;
+    }
+
+    .ios-dynamic-island {
+      width: 122px;
+      height: 34px;
+      border-radius: 999px;
+      background: #090A0C;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .ios-dynamic-island::after {
+      content: "";
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2563EB 0%, #0F172A 65%, #05070B 100%);
+    }
+
+    .ios-status-icons {
+      width: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      color: var(--ink-primary);
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 19, 24, 0.85);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    body.is-pc-mode .home-indicator {
+      display: none;
+    }
+
+    #centerpieceBadge {
+      position: absolute;
+      left: 195px;
+      top: 365px;
+      width: 36px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .studio-caption {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .public-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(46, 88, 88, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      color: var(--brand-teal);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .public-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--brand-teal);
+    }
+
+    body.is-fullscreen .studio-caption {
+      display: none;
+    }
+
+    .explore-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 19, 24, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .explore-sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .explore-sheet {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(17, 19, 24, 0.10);
+      border-radius: 28px;
+      padding: 20px 20px 24px;
+      box-shadow:
+        0 24px 52px rgba(17, 19, 24, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      transform: translateY(24px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .explore-sheet-backdrop.is-open .explore-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(17, 19, 24, 0.16);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sheet-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #F1F4F8;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .sheet-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .sheet-close-btn {
+      appearance: none;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      background: rgba(17, 19, 24, 0.05);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .sheet-close-btn:hover {
+      background: rgba(17, 19, 24, 0.09);
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sheet-spec {
+      background: rgba(247, 248, 250, 0.92);
+      border: 1px solid rgba(17, 19, 24, 0.07);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .sheet-spec-k {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .sheet-spec-v {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 10002;
+      background: rgba(17, 19, 24, 0.88);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(17, 19, 24, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <nav id="top-dock" role="toolbar" aria-label="TritonOS 2 Public Preview Controls">
+    <button type="button" class="pill-btn" id="btnReset" title="Reset glass sphere to welcome screen (R)">
+      <span>&#8634; Reset</span>
+    </button>
+
+    <div class="pill-divider"></div>
+
+    <button type="button" class="pill-btn" id="btn-pc-mode" aria-pressed="false" title="Switch between Mobile 9:16 and PC 16:10 hardware">
+      <span id="btnPcLabel">PC Mode</span>
+    </button>
+
+    <button type="button" class="pill-btn" id="btnFull" aria-pressed="false" title="Toggle borderless full screen (F)">
+      <span>&#x26F6; Full</span>
+    </button>
+
+    <div class="pill-divider"></div>
+
+    <div class="refract-control" title="Adjust glass refraction & chromatic dispersion (double-click to reset)">
+      <span class="refract-label">Refract</span>
+      <input type="range" class="refract-slider" id="refractSlider" min="0" max="100" value="55" aria-label="Refraction intensity" aria-valuetext="55 percent" />
+      <span class="refract-val" id="refractVal">55%</span>
+    </div>
+  </nav>
+
+  <button type="button" class="exit-full-btn" id="btnExitFull">Exit Full</button>
+
+  <main class="studio-stage" id="studioStage">
+    <div class="device-scaler" id="deviceScaler">
+      <div class="hardware-chassis" id="hardwareChassis">
+        <div class="hw-btn hw-btn-action"></div>
+        <div class="hw-btn hw-btn-vol-up"></div>
+        <div class="hw-btn hw-btn-vol-dn"></div>
+        <div class="hw-btn hw-btn-power"></div>
+
+        <div class="studio-cam-dot" aria-hidden="true"></div>
+
+        <div class="oled-screen" id="oledScreen">
+          <canvas id="glassCanvas"></canvas>
+
+          <header class="ios-status-bar" aria-hidden="true">
+            <span class="ios-time">9:41</span>
+            <div class="ios-dynamic-island"></div>
+            <div class="ios-status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+                <rect x="0" y="6.5" width="2.8" height="4.5" rx="0.9" />
+                <rect x="4.2" y="4.5" width="2.8" height="6.5" rx="0.9" />
+                <rect x="8.4" y="2.2" width="2.8" height="8.8" rx="0.9" />
+                <rect x="12.6" y="0" width="2.8" height="11" rx="0.9" />
+              </svg>
+              <svg width="14" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M1.2 3.8C4.8 0.7 10.2 0.7 13.8 3.8" />
+                <path d="M3.6 6.5C5.9 4.5 9.1 4.5 11.4 6.5" />
+                <circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+                <rect x="0.6" y="0.6" width="20.4" height="9.8" rx="3" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
+                <rect x="2.4" y="2.4" width="16.8" height="6.2" rx="1.6" fill="currentColor" />
+                <path d="M22.4 3.6V7.4C23.1 7.1 23.5 6.4 23.5 5.5C23.5 4.6 23.1 3.9 22.4 3.6Z" fill="currentColor" fill-opacity="0.5" />
+              </svg>
+            </div>
+          </header>
+
+          <svg id="centerpieceBadge" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 53 62 L 47 68 L 21 68 L 47 25 L 55 37" stroke="#2B3D4B" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 36 56 L 48 39 L 72 39 L 66 51 L 79 68 L 64 68" stroke="#2E5858" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <div class="home-indicator" aria-hidden="true"></div>
+
+          <div class="explore-sheet-backdrop" id="exploreBackdrop">
+            <div class="explore-sheet" role="dialog" aria-modal="true" aria-label="TritonOS 2 Public Preview">
+              <div class="sheet-grabber"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-row">
+                  <div class="sheet-badge">
+                    <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+                      <path d="M 53 62 L 47 68 L 21 68 L 47 25 L 55 37" stroke="#2B3D4B" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M 36 56 L 48 39 L 72 39 L 66 51 L 79 68 L 64 68" stroke="#2E5858" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="sheet-title" id="sheetTitle">TritonOS 2.0</div>
+                    <div class="sheet-sub" id="sheetSub">Public Interactive Preview</div>
+                  </div>
+                </div>
+                <button type="button" class="sheet-close-btn" id="btnCloseSheet">Done</button>
+              </div>
+              <p class="sheet-desc" id="sheetDesc">
+                Experience spatial refraction, fluid typography, and adaptive mobile-to-desktop continuity directly in your browser.
+              </p>
+              <div class="sheet-grid">
+                <div class="sheet-spec">
+                  <div class="sheet-spec-k">Interface</div>
+                  <div class="sheet-spec-v">Liquid Glass UI</div>
+                </div>
+                <div class="sheet-spec">
+                  <div class="sheet-spec-k">Optics</div>
+                  <div class="sheet-spec-v">Live Refraction</div>
+                </div>
+                <div class="sheet-spec">
+                  <div class="sheet-spec-k">Continuity</div>
+                  <div class="sheet-spec-v">Mobile &amp; Studio</div>
+                </div>
+                <div class="sheet-spec">
+                  <div class="sheet-spec-k">Edition</div>
+                  <div class="sheet-spec-v">Public Preview 2.0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-stand" aria-hidden="true">
+        <div class="studio-stand-neck"></div>
+        <div class="studio-stand-foot"></div>
+      </div>
+
+      <div class="studio-caption">
+        <span>TritonOS 2 · Interactive Liquid Glass Experience</span>
+        <span class="public-pill-tag"><span class="public-pill-dot"></span>Public Preview</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeInOutCubic = (t) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      function stepSpring(state, target, dt, omega0 = 13.0, zeta = 0.96) {
+        const x = state.val - target;
+        const v = state.vel;
+        const f = 1 + 2 * dt * zeta * omega0;
+        const oo = omega0 * omega0;
+        const hoo = dt * oo;
+        const hhoo = dt * hoo;
+        const detInv = 1 / (f + hhoo);
+        state.val = (f * state.val + dt * v + hhoo * target) * detInv;
+        state.vel = (v - hoo * x) * detInv;
+      }
+
+      function drawTritonMonogram(ctx, cx, cy, size, options = {}) {
+        const scale = size / 100;
+        const navy = options.navy || "#2B3D4B";
+        const teal = options.teal || "#2E5858";
+        const alpha = options.alpha !== undefined ? options.alpha : 1;
+
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.translate(cx - 50 * scale, cy - 50 * scale);
+        ctx.scale(scale, scale);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 8.4;
+
+        ctx.strokeStyle = navy;
+        ctx.beginPath();
+        ctx.moveTo(53, 62);
+        ctx.lineTo(47, 68);
+        ctx.lineTo(21, 68);
+        ctx.lineTo(47, 25);
+        ctx.lineTo(55, 37);
+        ctx.stroke();
+
+        ctx.strokeStyle = teal;
+        ctx.beginPath();
+        ctx.moveTo(36, 56);
+        ctx.lineTo(48, 39);
+        ctx.lineTo(72, 39);
+        ctx.lineTo(66, 51);
+        ctx.lineTo(79, 68);
+        ctx.lineTo(64, 68);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function traceRoundedRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      const ICON_COUNT = 20;
+      const SPRITE_CELL = 132;
+      const SQUIRCLE_PX = 108;
+      const SQUIRCLE_RAD = 22;
+      const iconAtlas = document.createElement("canvas");
+      iconAtlas.width = ICON_COUNT * SPRITE_CELL;
+      iconAtlas.height = SPRITE_CELL;
+
+      function buildIconAtlas() {
+        const ctx = iconAtlas.getContext("2d");
+        ctx.clearRect(0, 0, iconAtlas.width, iconAtlas.height);
+
+        for (let idx = 0; idx < ICON_COUNT; idx++) {
+          ctx.save();
+          ctx.translate(idx * SPRITE_CELL + SPRITE_CELL * 0.5, SPRITE_CELL * 0.5);
+          const half = SQUIRCLE_PX * 0.5;
+
+          if (idx === 19) {
+            ctx.save();
+            ctx.shadowColor = "rgba(217, 119, 6, 0.24)";
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 3;
+            const g = ctx.createRadialGradient(-10, -12, 3, 0, 0, 34);
+            g.addColorStop(0, "#FFFFFF");
+            g.addColorStop(0.45, "#FDE68A");
+            g.addColorStop(0.85, "#F59E0B");
+            g.addColorStop(1, "#B45309");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, 31, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+            ctx.ellipse(-10, -11, 8, 5, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            continue;
+          }
+
+          ctx.save();
+          ctx.shadowColor = "rgba(17, 19, 24, 0.14)";
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 4;
+          traceRoundedRect(ctx, -half, -half, SQUIRCLE_PX, SQUIRCLE_PX, SQUIRCLE_RAD);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          traceRoundedRect(ctx, -half, -half, SQUIRCLE_PX, SQUIRCLE_PX, SQUIRCLE_RAD);
+          ctx.clip();
+
+          switch (idx) {
+            case 0: {
+              ctx.fillStyle = "#111318";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              drawTritonMonogram(ctx, 0, 0, 72, { navy: "#FFFFFF", teal: "#38BDF8" });
+              break;
+            }
+            case 1: {
+              const g = ctx.createLinearGradient(-half, -half, half, half);
+              g.addColorStop(0, "#FFFFFF");
+              g.addColorStop(1, "#E2E8F0");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              drawTritonMonogram(ctx, 0, 0, 72, { navy: "#2B3D4B", teal: "#2E5858" });
+              break;
+            }
+            case 2: {
+              ctx.fillStyle = "#1E293B";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.lineWidth = 4;
+              ctx.lineCap = "round";
+              for (let s = 0; s < 2; s++) {
+                ctx.strokeStyle = s === 0 ? "#38BDF8" : "#2DD4BF";
+                ctx.beginPath();
+                for (let y = -32; y <= 32; y += 2) {
+                  const phase = (y / 32) * Math.PI * 1.4 + s * Math.PI;
+                  const x = Math.sin(phase) * 18;
+                  if (y === -32) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+              ctx.lineWidth = 2;
+              [-22, 0, 22].forEach((ry) => {
+                ctx.beginPath();
+                ctx.moveTo(-14, ry);
+                ctx.lineTo(14, ry);
+                ctx.stroke();
+              });
+              break;
+            }
+            case 3: {
+              const g = ctx.createLinearGradient(-half, -half, half, half);
+              g.addColorStop(0, "#10B981");
+              g.addColorStop(1, "#065F46");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#FFFFFF";
+              ctx.beginPath();
+              ctx.moveTo(-24, 24);
+              ctx.quadraticCurveTo(-28, -22, 26, -26);
+              ctx.quadraticCurveTo(22, 28, -24, 24);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = "#065F46";
+              ctx.lineWidth = 3;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(-22, 22);
+              ctx.lineTo(16, -16);
+              ctx.stroke();
+              break;
+            }
+            case 4: {
+              const g = ctx.createLinearGradient(0, -half, 0, half);
+              g.addColorStop(0, "#0066FF");
+              g.addColorStop(1, "#38BDF8");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#FFFFFF";
+              ctx.beginPath();
+              ctx.moveTo(30, -24);
+              ctx.lineTo(-30, -2);
+              ctx.lineTo(-8, 8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#BAE6FD";
+              ctx.beginPath();
+              ctx.moveTo(30, -24);
+              ctx.lineTo(-8, 8);
+              ctx.lineTo(-4, 28);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#E0F2FE";
+              ctx.beginPath();
+              ctx.moveTo(30, -24);
+              ctx.lineTo(-4, 28);
+              ctx.lineTo(18, 16);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case 5: {
+              ctx.fillStyle = "#F8FAFC";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#111318";
+              ctx.beginPath();
+              ctx.arc(0, 0, 38, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+              ctx.lineWidth = 1.5;
+              [22, 28, 33].forEach((gr) => {
+                ctx.beginPath();
+                ctx.arc(0, 0, gr, 0, Math.PI * 2);
+                ctx.stroke();
+              });
+              ctx.fillStyle = "#F59E0B";
+              ctx.beginPath();
+              ctx.arc(0, 0, 14, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#F8FAFC";
+              ctx.beginPath();
+              ctx.arc(0, 0, 4, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            case 6: {
+              ctx.fillStyle = "#0F172A";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#38BDF8";
+              ctx.beginPath();
+              ctx.moveTo(-18, -26);
+              ctx.lineTo(18, -26);
+              ctx.lineTo(34, -6);
+              ctx.lineTo(0, 32);
+              ctx.lineTo(-34, -6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+              ctx.beginPath();
+              ctx.moveTo(-18, -26);
+              ctx.lineTo(18, -26);
+              ctx.lineTo(12, -6);
+              ctx.lineTo(-12, -6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "rgba(0, 102, 255, 0.55)";
+              ctx.beginPath();
+              ctx.moveTo(-12, -6);
+              ctx.lineTo(12, -6);
+              ctx.lineTo(0, 32);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case 7: {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#EF4444";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, 32);
+              ctx.fillStyle = "#111318";
+              ctx.font = '700 42px "Inter", sans-serif';
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("29", 0, 15);
+              break;
+            }
+            case 8: {
+              ctx.fillStyle = "#111318";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              const cone = ctx.createLinearGradient(0, -28, 0, 34);
+              cone.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+              cone.addColorStop(0.55, "rgba(56, 189, 248, 0.45)");
+              cone.addColorStop(1, "rgba(0, 102, 255, 0.05)");
+              ctx.fillStyle = cone;
+              ctx.beginPath();
+              ctx.moveTo(0, -28);
+              ctx.lineTo(32, 34);
+              ctx.lineTo(-32, 34);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#FFFFFF";
+              ctx.beginPath();
+              ctx.arc(0, -28, 7, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            case 9: {
+              ctx.fillStyle = "#F1F5F9";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.strokeStyle = "#2E5858";
+              ctx.lineWidth = 2.6;
+              [12, 23, 35].forEach((r, ri) => {
+                ctx.beginPath();
+                ctx.ellipse(ri * 2 - 2, ri * -2 + 2, r, r * 0.76, -0.4, 0, Math.PI * 2);
+                ctx.stroke();
+              });
+              ctx.fillStyle = "#2B3D4B";
+              ctx.beginPath();
+              ctx.arc(-2, 2, 4, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            case 10: {
+              const g = ctx.createLinearGradient(-half, -half, half, half);
+              g.addColorStop(0, "#2B3D4B");
+              g.addColorStop(1, "#1E293B");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              const drawHex = (rad, stroke, lw) => {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                  const a = (i * Math.PI) / 3 - Math.PI / 6;
+                  const hx = Math.cos(a) * rad;
+                  const hy = Math.sin(a) * rad;
+                  if (i === 0) ctx.moveTo(hx, hy);
+                  else ctx.lineTo(hx, hy);
+                }
+                ctx.closePath();
+                ctx.stroke();
+              };
+              drawHex(35, "#38BDF8", 3.2);
+              drawHex(21, "#FFFFFF", 2.6);
+              ctx.fillStyle = "#2DD4BF";
+              ctx.beginPath();
+              ctx.arc(0, 0, 6, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            case 11: {
+              ctx.fillStyle = "#1E2229";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              const knobs = [-14, 12, -4];
+              [-22, 0, 22].forEach((sx, si) => {
+                ctx.strokeStyle = "#475569";
+                ctx.lineWidth = 4;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(sx, -28);
+                ctx.lineTo(sx, 28);
+                ctx.stroke();
+                ctx.fillStyle = si === 1 ? "#38BDF8" : "#FFFFFF";
+                traceRoundedRect(ctx, sx - 7, knobs[si] - 5, 14, 10, 4);
+                ctx.fill();
+              });
+              break;
+            }
+            case 12: {
+              const g = ctx.createLinearGradient(0, -half, 0, half);
+              g.addColorStop(0, "#1E1B4B");
+              g.addColorStop(1, "#312E81");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.strokeStyle = "rgba(199, 210, 254, 0.5)";
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.ellipse(0, 4, 36, 14, -0.35, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = "#FDE047";
+              ctx.beginPath();
+              ctx.arc(0, 4, 15, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#FFFFFF";
+              ctx.beginPath();
+              ctx.arc(22, -18, 3, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            case 13: {
+              const g = ctx.createLinearGradient(-half, -half, half, half);
+              g.addColorStop(0, "#F8FAFC");
+              g.addColorStop(1, "#E2E8F0");
+              ctx.fillStyle = g;
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#2E5858";
+              ctx.beginPath();
+              ctx.moveTo(-30, 8);
+              ctx.lineTo(-4, -26);
+              ctx.lineTo(6, 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#2B3D4B";
+              ctx.beginPath();
+              ctx.moveTo(-30, 8);
+              ctx.lineTo(28, -8);
+              ctx.lineTo(4, 24);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case 14: {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              const swatches = ["#2B3D4B", "#2E5858", "#0066FF", "#38BDF8"];
+              swatches.forEach((col, wi) => {
+                ctx.save();
+                ctx.translate(-12 + wi * 8, 18);
+                ctx.rotate(-0.36 + wi * 0.24);
+                traceRoundedRect(ctx, -9, -46, 18, 52, 6);
+                ctx.fillStyle = col;
+                ctx.fill();
+                ctx.restore();
+              });
+              break;
+            }
+            case 15: {
+              ctx.fillStyle = "#F8FAFC";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.fillStyle = "#2B3D4B";
+              ctx.beginPath();
+              ctx.moveTo(-24, -28);
+              ctx.lineTo(24, -28);
+              ctx.lineTo(0, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#2E5858";
+              ctx.beginPath();
+              ctx.moveTo(-24, 28);
+              ctx.lineTo(24, 28);
+              ctx.lineTo(0, 0);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case 16: {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.strokeStyle = "#CBD5E1";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(0, 0, 34, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.save();
+              ctx.rotate(Math.PI / 4);
+              ctx.fillStyle = "#EF4444";
+              ctx.beginPath();
+              ctx.moveTo(0, -26);
+              ctx.lineTo(6, 0);
+              ctx.lineTo(-6, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = "#111318";
+              ctx.beginPath();
+              ctx.moveTo(0, 26);
+              ctx.lineTo(6, 0);
+              ctx.lineTo(-6, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+              break;
+            }
+            case 17: {
+              ctx.fillStyle = "#F1F5F9";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              traceRoundedRect(ctx, -34, -19, 68, 38, 19);
+              ctx.fillStyle = "#2E5858";
+              ctx.fill();
+              ctx.fillStyle = "#FFFFFF";
+              ctx.beginPath();
+              ctx.arc(15, 0, 14, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            default: {
+              ctx.fillStyle = "#111318";
+              ctx.fillRect(-half, -half, SQUIRCLE_PX, SQUIRCLE_PX);
+              ctx.strokeStyle = "#38BDF8";
+              ctx.lineWidth = 2;
+              for (let x = -36; x <= 36; x += 18) {
+                ctx.beginPath();
+                ctx.moveTo(x * 0.4, -8);
+                ctx.lineTo(x * 1.3, 34);
+                ctx.stroke();
+              }
+              [0, 11, 24].forEach((y) => {
+                ctx.beginPath();
+                ctx.moveTo(-38, y);
+                ctx.lineTo(38, y);
+                ctx.stroke();
+              });
+              break;
+            }
+          }
+
+          traceRoundedRect(ctx, -half + 1, -half + 1, SQUIRCLE_PX - 2, SQUIRCLE_PX - 2, SQUIRCLE_RAD - 1);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+
+      const MORPH_SUBTITLES = [
+        "Designed for clarity. Engineered in glass.",
+        "Public preview. Built for human touch.",
+        "Precision optics meet unified continuity.",
+        "Crafted for focus. Built to disappear."
+      ];
+
+      const MAX_PARTICLES = 170;
+      const FOUNTAIN_RATE = 74.0;
+
+      const particlePool = Array.from({ length: MAX_PARTICLES }, () => ({
+        active: false,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        size: 22,
+        iconIdx: 0,
+        rot: 0,
+        vRot: 0,
+        age: 0,
+        maxAge: 2,
+        curlPhase: 0,
+        homing: false,
+        homingT: 0,
+        hStartX: 0,
+        hStartY: 0,
+        hCtrlX: 0,
+        hCtrlY: 0
+      }));
+
+      const sim = {
+        pcMode: false,
+        refractPct: 55,
+        time: 0,
+        x: { val: 195, vel: 0 },
+        y: { val: 815, vel: 0 },
+        dragBoost: { val: 0, vel: 0 },
+        stretch: { val: 0, vel: 0 },
+        stretchAngle: 0,
+        isDragging: false,
+        grabOffsetX: 0,
+        grabOffsetY: 0,
+        pointerX: 195,
+        pointerY: 815,
+        pointerDownPos: { x: 0, y: 0 },
+        pointerDownTime: 0,
+        hasReachedTop: false,
+        tapLaunched: false,
+        activeParticleCount: 0,
+        spawnAcc: 0,
+        rng: mulberry32(20261129),
+        btnExploreRect: { x: 0, y: 0, w: 0, h: 0 },
+        btnSignInRect: { x: 0, y: 0, w: 0, h: 0 }
+      };
+
+      function getLayoutMetrics(pcMode = sim.pcMode) {
+        if (pcMode) {
+          return {
+            w: 1120,
+            h: 700,
+            startX: 560,
+            startY: 675,
+            settledX: 560,
+            settledY: 265,
+            rStart: 220,
+            rSettled: 44,
+            dragBoostMax: 66,
+            releaseThresholdY: 465
+          };
+        }
+        return {
+          w: 390,
+          h: 844,
+          startX: 195,
+          startY: 815,
+          settledX: 195,
+          settledY: 365,
+          rStart: 198,
+          rSettled: 40,
+          dragBoostMax: 54,
+          releaseThresholdY: 560
+        };
+      }
+
+      function getScrollProgress(y = sim.y.val, pcMode = sim.pcMode) {
+        const m = getLayoutMetrics(pcMode);
+        return clamp((m.startY - y) / (m.startY - m.settledY), 0, 1);
+      }
+
+      function radiusCurve(pcMode = sim.pcMode) {
+        const m = getLayoutMetrics(pcMode);
+        const u = getScrollProgress(sim.y.val, pcMode);
+        const baseR = lerp(m.rStart, m.rSettled, u);
+        return baseR + sim.dragBoost.val * m.dragBoostMax;
+      }
+
+      function resetSimulation(seed = 20261129) {
+        const m = getLayoutMetrics();
+        sim.time = 0;
+        sim.x.val = m.startX;
+        sim.x.vel = 0;
+        sim.y.val = m.startY;
+        sim.y.vel = 0;
+        sim.dragBoost.val = 0;
+        sim.dragBoost.vel = 0;
+        sim.stretch.val = 0;
+        sim.stretch.vel = 0;
+        sim.stretchAngle = 0;
+        sim.isDragging = false;
+        sim.pointerX = m.startX;
+        sim.pointerY = m.startY;
+        sim.hasReachedTop = false;
+        sim.tapLaunched = false;
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          particlePool[i].active = false;
+        }
+        sim.activeParticleCount = 0;
+        sim.spawnAcc = 0;
+        sim.rng = mulberry32(seed);
+      }
+
+      function spawnFountainParticle(ox, oy, orbR) {
+        if (sim.activeParticleCount >= MAX_PARTICLES) return;
+        let p = null;
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          if (!particlePool[i].active) {
+            p = particlePool[i];
+            break;
+          }
+        }
+        if (!p) return;
+
+        const r = sim.rng;
+        const spread = (r() - 0.5) * 1.12;
+        const angle = -Math.PI * 0.5 + spread;
+        const speed = (sim.pcMode ? 210 : 190) + r() * 145;
+        const iconIdx = Math.floor(r() * ICON_COUNT);
+        const size = (iconIdx === 19 ? 13 : 21) + r() * 8;
+
+        p.active = true;
+        p.x = ox + Math.sin(spread) * (orbR * 0.35);
+        p.y = oy - orbR * 0.62;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed;
+        p.size = size;
+        p.iconIdx = iconIdx;
+        p.rot = (r() - 0.5) * 0.42;
+        p.vRot = (r() - 0.5) * 2.3;
+        p.age = 0;
+        p.maxAge = 1.55 + r() * 0.75;
+        p.curlPhase = r() * Math.PI * 2;
+        p.homing = false;
+        p.homingT = 0;
+        p.hStartX = 0;
+        p.hStartY = 0;
+        p.hCtrlX = 0;
+        p.hCtrlY = 0;
+        sim.activeParticleCount++;
+      }
+
+      function triggerHomingRecall() {
+        const m = getLayoutMetrics();
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          const p = particlePool[i];
+          if (p.active && !p.homing) {
+            p.homing = true;
+            p.homingT = 0;
+            p.hStartX = p.x;
+            p.hStartY = p.y;
+            const side = p.x >= sim.x.val ? 1 : -1;
+            p.hCtrlX = p.x + side * (m.w * 0.16 + Math.abs(p.x - sim.x.val) * 0.44);
+            p.hCtrlY = lerp(p.y, sim.y.val, 0.42) - 42;
+          }
+        }
+      }
+
+      function updateParticles(dt) {
+        const m = getLayoutMetrics();
+        const u = getScrollProgress();
+        const orbR = radiusCurve();
+
+        const canSpawnNew = !sim.isDragging && u >= 0.72;
+        if (canSpawnNew) {
+          const rateScale = smoothstep(0.72, 0.92, u);
+          sim.spawnAcc += FOUNTAIN_RATE * rateScale * dt;
+          while (sim.spawnAcc >= 1.0) {
+            sim.spawnAcc -= 1.0;
+            spawnFountainParticle(sim.x.val, sim.y.val, orbR);
+          }
+        } else {
+          sim.spawnAcc = 0;
+        }
+
+        if (sim.y.val > m.releaseThresholdY && sim.activeParticleCount > 0) {
+          triggerHomingRecall();
+        }
+
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          const p = particlePool[i];
+          if (!p.active) continue;
+
+          p.age += dt;
+
+          if (p.homing) {
+            p.homingT = Math.min(1, p.homingT + dt * 2.15);
+            const t = easeInOutCubic(p.homingT);
+            const inv = 1 - t;
+            p.x = inv * inv * p.hStartX + 2 * inv * t * p.hCtrlX + t * t * sim.x.val;
+            p.y = inv * inv * p.hStartY + 2 * inv * t * p.hCtrlY + t * t * sim.y.val;
+            p.rot += p.vRot * dt * 1.35;
+
+            const dist = Math.hypot(p.x - sim.x.val, p.y - sim.y.val);
+            if (p.homingT >= 0.98 || dist < orbR * 0.48) {
+              p.active = false;
+              sim.activeParticleCount--;
+            }
+          } else {
+            const curl = Math.sin(p.age * 4.2 + p.curlPhase) * 26;
+            p.vx += curl * dt;
+            p.vy += 164 * dt;
+            p.vx *= Math.pow(0.45, dt);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vRot * dt;
+
+            if (p.age >= p.maxAge) {
+              p.active = false;
+              sim.activeParticleCount--;
+            }
+          }
+        }
+      }
+
+      function stepSimulation(dt) {
+        const m = getLayoutMetrics();
+
+        let targetX = m.startX;
+        let targetY = m.startY;
+
+        if (sim.isDragging) {
+          sim.tapLaunched = false;
+          targetX = clamp(sim.pointerX, 34, m.w - 34);
+          targetY = clamp(sim.pointerY, 68, m.h - 40);
+          if (targetY <= m.releaseThresholdY) {
+            sim.hasReachedTop = true;
+          }
+        } else if (sim.y.val <= m.releaseThresholdY || sim.tapLaunched) {
+          targetX = m.settledX;
+          targetY = m.settledY;
+          sim.hasReachedTop = true;
+        }
+
+        const prevX = sim.x.val;
+        const prevY = sim.y.val;
+        stepSpring(sim.x, targetX, dt, 13.0, 0.96);
+        stepSpring(sim.y, targetY, dt, 13.0, 0.96);
+        stepSpring(sim.dragBoost, sim.isDragging ? 1.0 : 0.0, dt, 14.5, 0.96);
+
+        const vx = (sim.x.val - prevX) / Math.max(dt, 1e-4);
+        const vy = (sim.y.val - prevY) / Math.max(dt, 1e-4);
+        const speed = Math.hypot(vx, vy);
+        const targetStretch = clamp(speed / 3000, 0, 0.13);
+        stepSpring(sim.stretch, targetStretch, dt, 16.0, 0.98);
+        if (speed > 24) {
+          sim.stretchAngle = Math.atan2(vy, vx);
+        }
+
+        updateParticles(dt);
+        sim.time += dt;
+      }
+
+      const sceneCanvas = document.createElement("canvas");
+      const sceneCtx = sceneCanvas.getContext("2d", { alpha: false });
+
+      function renderSceneToCanvas(scale) {
+        const m = getLayoutMetrics();
+        const targetW = Math.round(m.w * scale);
+        const targetH = Math.round(m.h * scale);
+
+        if (sceneCanvas.width !== targetW || sceneCanvas.height !== targetH) {
+          sceneCanvas.width = targetW;
+          sceneCanvas.height = targetH;
+        }
+
+        const ctx = sceneCtx;
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#F7F8FA";
+        ctx.fillRect(0, 0, m.w, m.h);
+
+        const u = getScrollProgress();
+        const state1Alpha = clamp(1 - smoothstep(0.08, 0.56, u), 0, 1);
+        const state2Alpha = clamp(smoothstep(0.46, 0.88, u), 0, 1);
+
+        if (sim.pcMode) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.fillRect(0, 0, m.w, 34);
+          ctx.fillStyle = "rgba(17, 19, 24, 0.06)";
+          ctx.fillRect(0, 33.5, m.w, 0.5);
+
+          drawTritonMonogram(ctx, 22, 17, 16);
+          ctx.fillStyle = "#111318";
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("TritonOS 2", 36, 17.5);
+
+          ctx.fillStyle = "#525866";
+          ctx.font = '500 12px "Inter", sans-serif';
+          ctx.fillText("Workspace", 114, 17.5);
+          ctx.fillText("View", 192, 17.5);
+          ctx.fillText("Window", 236, 17.5);
+
+          traceRoundedRect(ctx, m.w - 178, 8, 96, 18, 9);
+          ctx.fillStyle = "rgba(46, 88, 88, 0.10)";
+          ctx.fill();
+          ctx.fillStyle = "#2E5858";
+          ctx.font = '600 10px "Inter", sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText("PUBLIC PREVIEW", m.w - 130, 17.3);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#111318";
+          ctx.font = '600 12px "Inter", sans-serif';
+          ctx.fillText("2:20 PM", m.w - 18, 17.5);
+
+          if (state1Alpha > 0.005) {
+            ctx.save();
+            ctx.globalAlpha = state1Alpha;
+            ctx.translate(0, -u * 26);
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#667085";
+            ctx.font = '600 11px "Inter", sans-serif';
+            ctx.fillText("T R I T O N O S   2   ·   P U B L I C   P R E V I E W", m.w * 0.5, 164);
+
+            ctx.fillStyle = "#111318";
+            ctx.font = '700 44px "Inter", sans-serif';
+            ctx.fillText("Liquid clarity, engineered for focus.", m.w * 0.5, 212);
+
+            ctx.fillStyle = "#667085";
+            ctx.font = '500 16px "Inter", sans-serif';
+            ctx.fillText("Drag or click the glass sphere to enter", m.w * 0.5, 258);
+            ctx.restore();
+          }
+
+          if (state2Alpha > 0.005) {
+            ctx.save();
+            ctx.globalAlpha = state2Alpha;
+            const slideY = (1 - state2Alpha) * 20;
+            ctx.translate(0, slideY);
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#111318";
+            ctx.font = '700 42px "Inter", sans-serif';
+            ctx.fillText("Welcome to TritonOS 2", m.w * 0.5, 344);
+
+            const subIdx = Math.floor(sim.time / 3.0) % MORPH_SUBTITLES.length;
+            const subPhase = (sim.time % 3.0) / 3.0;
+            const subFade = smoothstep(0.0, 0.12, subPhase) * (1 - smoothstep(0.88, 1.0, subPhase));
+            ctx.save();
+            ctx.globalAlpha *= (0.25 + 0.75 * subFade);
+            ctx.fillStyle = "#667085";
+            ctx.font = '500 16px "Inter", sans-serif';
+            ctx.fillText(MORPH_SUBTITLES[subIdx], m.w * 0.5, 388);
+            ctx.restore();
+
+            const btnW = 216;
+            const btnH = 48;
+            const gap = 14;
+            const leftX = m.w * 0.5 - btnW - gap * 0.5;
+            const rightX = m.w * 0.5 + gap * 0.5;
+            const btnY = 434;
+
+            sim.btnExploreRect = { x: leftX, y: btnY, w: btnW, h: btnH };
+            sim.btnSignInRect = { x: rightX, y: btnY, w: btnW, h: btnH };
+
+            traceRoundedRect(ctx, leftX, btnY, btnW, btnH, 14);
+            ctx.fillStyle = "#111318";
+            ctx.fill();
+            drawTritonMonogram(ctx, leftX + 34, btnY + btnH * 0.5, 18, { navy: "#FFFFFF", teal: "#7DD3FC" });
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = '600 14px "Inter", sans-serif';
+            ctx.textAlign = "left";
+            ctx.fillText("Explore TritonOS 2", leftX + 52, btnY + btnH * 0.5 + 0.5);
+
+            traceRoundedRect(ctx, rightX, btnY, btnW, btnH, 14);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = "#E2E5EC";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.strokeStyle = "#111318";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(rightX + 26, btnY + btnH * 0.5, 6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "#111318";
+            ctx.font = '600 14px "Inter", sans-serif';
+            ctx.fillText("Sign in with TritonOS ID", rightX + 40, btnY + btnH * 0.5 + 0.5);
+
+            const dockW = 294;
+            const dockH = 48;
+            const dockX = (m.w - dockW) * 0.5;
+            const dockY = m.h - 66;
+            traceRoundedRect(ctx, dockX, dockY, dockW, dockH, 16);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(17, 19, 24, 0.08)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            const dockIcons = [1, 2, 4, 6, 10, 12, 16];
+            dockIcons.forEach((ic, di) => {
+              const ix = dockX + 27 + di * 40;
+              const iy = dockY + dockH * 0.5;
+              ctx.drawImage(
+                iconAtlas,
+                ic * SPRITE_CELL,
+                0,
+                SPRITE_CELL,
+                SPRITE_CELL,
+                ix - 18,
+                iy - 18,
+                36,
+                36
+              );
+            });
+
+            ctx.restore();
+          }
+        } else {
+          if (state1Alpha > 0.005) {
+            ctx.save();
+            ctx.globalAlpha = state1Alpha;
+            ctx.translate(0, -u * 28);
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#111318";
+            ctx.font = '700 34px "Inter", sans-serif';
+            ctx.fillText("A new era of", m.w * 0.5, 266);
+            ctx.fillText("intelligence is here.", m.w * 0.5, 306);
+
+            ctx.fillStyle = "#667085";
+            ctx.font = '500 14px "Inter", sans-serif';
+            ctx.fillText("Swipe up or tap sphere to enter", m.w * 0.5, 348);
+            ctx.restore();
+          }
+
+          if (state2Alpha > 0.005) {
+            ctx.save();
+            ctx.globalAlpha = state2Alpha;
+            const slideY = (1 - state2Alpha) * 20;
+            ctx.translate(0, slideY);
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#111318";
+            ctx.font = '700 28px "Inter", sans-serif';
+            ctx.fillText("TritonOS 2", m.w * 0.5, 434);
+
+            const subIdx = Math.floor(sim.time / 3.0) % MORPH_SUBTITLES.length;
+            const subPhase = (sim.time % 3.0) / 3.0;
+            const subFade = smoothstep(0.0, 0.12, subPhase) * (1 - smoothstep(0.88, 1.0, subPhase));
+            ctx.save();
+            ctx.globalAlpha *= (0.25 + 0.75 * subFade);
+            ctx.fillStyle = "#667085";
+            ctx.font = '500 14px "Inter", sans-serif';
+            ctx.fillText(MORPH_SUBTITLES[subIdx], m.w * 0.5, 466);
+            ctx.restore();
+
+            const btnW = 318;
+            const btnH = 50;
+            const btnX = (m.w - btnW) * 0.5;
+            const btn1Y = 678;
+            const btn2Y = 738;
+
+            sim.btnSignInRect = { x: btnX, y: btn1Y, w: btnW, h: btnH };
+            sim.btnExploreRect = { x: btnX, y: btn2Y, w: btnW, h: btnH };
+
+            traceRoundedRect(ctx, btnX, btn1Y, btnW, btnH, 25);
+            ctx.fillStyle = "#111318";
+            ctx.fill();
+
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.arc(btnX + 68, btn1Y + btnH * 0.5, 6.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = '600 14.5px "Inter", sans-serif';
+            ctx.textAlign = "left";
+            ctx.fillText("Continue with TritonOS ID", btnX + 84, btn1Y + btnH * 0.5 + 0.5);
+
+            traceRoundedRect(ctx, btnX, btn2Y, btnW, btnH, 25);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = "#E2E5EC";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            drawTritonMonogram(ctx, btnX + 86, btn2Y + btnH * 0.5, 19, { navy: "#2B3D4B", teal: "#2E5858" });
+            ctx.fillStyle = "#111318";
+            ctx.font = '600 14.5px "Inter", sans-serif';
+            ctx.fillText("Explore TritonOS 2", btnX + 104, btn2Y + btnH * 0.5 + 0.5);
+
+            ctx.restore();
+          }
+        }
+
+        if (sim.activeParticleCount > 0) {
+          for (let i = 0; i < MAX_PARTICLES; i++) {
+            const p = particlePool[i];
+            if (!p.active) continue;
+
+            const lifeIn = smoothstep(0.0, 0.14, p.age);
+            const lifeOut = 1 - smoothstep(p.maxAge - 0.35, p.maxAge, p.age);
+            const topFade = smoothstep(56, 86, p.y);
+            const homingFade = p.homing ? 1 - smoothstep(0.75, 1.0, p.homingT) : 1;
+            const alpha = lifeIn * lifeOut * topFade * homingFade;
+            if (alpha <= 0.01) continue;
+
+            const drawSize = p.size * (0.45 + 0.55 * lifeIn) * (p.homing ? lerp(1, 0.55, p.homingT) : 1);
+            const cellDraw = drawSize * (SPRITE_CELL / SQUIRCLE_PX);
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.drawImage(
+              iconAtlas,
+              p.iconIdx * SPRITE_CELL,
+              0,
+              SPRITE_CELL,
+              SPRITE_CELL,
+              -cellDraw * 0.5,
+              -cellDraw * 0.5,
+              cellDraw,
+              cellDraw
+            );
+            ctx.restore();
+          }
+        }
+
+        const wmAlpha = (1 - smoothstep(0.14, 0.52, u)) * 0.22;
+        if (wmAlpha > 0.005) {
+          const orbR = radiusCurve();
+          drawTritonMonogram(ctx, sim.x.val, sim.y.val - orbR * 0.22, orbR * 0.44, {
+            navy: "#2B3D4B",
+            teal: "#2E5858",
+            alpha: wmAlpha
+          });
+        }
+
+        ctx.restore();
+      }
+
+      const glassCanvas = document.getElementById("glassCanvas");
+      let gl = null;
+      let glProgram = null;
+      let glTexture = null;
+      let texW = 0;
+      let texH = 0;
+      let glUniforms = {};
+
+      const VERT_SRC = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const FRAG_SRC = `
+        precision highp float;
+        varying vec2 v_uv;
+
+        uniform sampler2D u_scene;
+        uniform vec2 u_res;
+        uniform vec2 u_orbPos;
+        uniform float u_orbRad;
+        uniform float u_refract;
+        uniform float u_stretch;
+        uniform float u_stretchAngle;
+
+        vec2 traceSphereUV(vec2 pLocal, vec3 N1, float ior, float depthScale) {
+          float eta1 = 1.0 / ior;
+          float cosI1 = N1.z;
+          float k1 = 1.0 - eta1 * eta1 * (1.0 - cosI1 * cosI1);
+          vec3 T1 = eta1 * vec3(0.0, 0.0, -1.0) + (eta1 * cosI1 - sqrt(max(k1, 0.0))) * N1;
+          T1 = normalize(T1);
+
+          vec3 P1 = vec3(pLocal, N1.z);
+          float b = dot(P1, T1);
+          float tExit = max(-2.0 * b, 0.05);
+          vec3 P2 = P1 + tExit * T1;
+
+          vec3 N2 = normalize(-P2);
+          float eta2 = ior;
+          float cosI2 = clamp(dot(-T1, N2), 0.0, 1.0);
+          float k2 = 1.0 - eta2 * eta2 * (1.0 - cosI2 * cosI2);
+          vec3 T2;
+          if (k2 > 0.0) {
+            T2 = eta2 * T1 + (eta2 * cosI2 - sqrt(k2)) * N2;
+          } else {
+            T2 = reflect(T1, N2);
+          }
+          T2 = normalize(T2);
+
+          float travel = depthScale / max(abs(T2.z), 0.32);
+          vec2 hitPx = u_orbPos + (P2.xy + T2.xy * travel) * u_orbRad;
+          return clamp(hitPx / u_res, vec2(0.002), vec2(0.998));
+        }
+
+        void main() {
+          vec2 px = vec2(v_uv.x * u_res.x, (1.0 - v_uv.y) * u_res.y);
+          vec2 sceneUV = vec2(v_uv.x, 1.0 - v_uv.y);
+          vec3 bg = texture2D(u_scene, sceneUV).rgb;
+
+          vec2 shadowDelta = (px - (u_orbPos + vec2(0.0, u_orbRad * 0.14))) / (u_orbRad * 1.16);
+          float shadowDist = length(shadowDelta);
+          float shadowMask = exp(-shadowDist * shadowDist * 2.5) * 0.088;
+          bg *= (1.0 - shadowMask);
+
+          vec2 delta = px - u_orbPos;
+          float ca = cos(-u_stretchAngle);
+          float sa = sin(-u_stretchAngle);
+          vec2 rotD = vec2(delta.x * ca - delta.y * sa, delta.x * sa + delta.y * ca);
+          rotD.x /= (1.0 + u_stretch);
+          rotD.y *= (1.0 + u_stretch * 0.45);
+          vec2 local = vec2(rotD.x * ca + rotD.y * sa, -rotD.x * sa + rotD.y * ca) / u_orbRad;
+
+          float r = length(local);
+          float aa = 1.75 / max(u_orbRad, 1.0);
+          float sphereMask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+
+          if (sphereMask <= 0.001) {
+            gl_FragColor = vec4(bg, 1.0);
+            return;
+          }
+
+          float rClamped = min(r, 0.998);
+          float z = sqrt(max(0.0, 1.0 - rClamped * rClamped));
+          vec3 N1 = normalize(vec3(local, max(z, 0.04)));
+
+          float strength = u_refract;
+          float iorG = 1.0 + 0.56 * strength;
+          float disp = 0.058 * strength;
+          float iorR = iorG - disp;
+          float iorB = iorG + disp * 1.18;
+          float depthScale = 0.66 * strength;
+
+          vec2 uvR = traceSphereUV(local, N1, iorR, depthScale);
+          vec2 uvG = traceSphereUV(local, N1, iorG, depthScale);
+          vec2 uvB = traceSphereUV(local, N1, iorB, depthScale);
+
+          vec3 refracted;
+          refracted.r = texture2D(u_scene, uvR).r;
+          refracted.g = texture2D(u_scene, uvG).g;
+          refracted.b = texture2D(u_scene, uvB).b;
+
+          refracted = mix(refracted, refracted * vec3(0.97, 0.992, 1.012), 0.35 * rClamped);
+
+          float cosTheta = clamp(N1.z, 0.0, 1.0);
+          float fresnel = 0.04 + 0.96 * pow(1.0 - cosTheta, 4.2);
+          vec3 skyColor = mix(vec3(0.96, 0.985, 1.0), vec3(0.84, 0.93, 0.99), smoothstep(-0.3, 0.8, -N1.y));
+          vec3 color = mix(refracted, skyColor, fresnel * 0.56);
+
+          float bottomFocus = smoothstep(0.05, 0.88, local.y) * smoothstep(0.42, 0.96, rClamped) * (1.0 - smoothstep(0.94, 1.0, rClamped));
+          vec3 deepTeal = vec3(0.180, 0.345, 0.345);
+          vec3 electricAzure = vec3(0.0, 0.40, 1.0);
+          vec3 luminousCyan = vec3(0.22, 0.74, 0.97);
+          vec3 tealAzureBlend = mix(deepTeal, electricAzure, smoothstep(-0.45, 0.55, local.x + local.y * 0.4));
+          vec3 causticTint = mix(tealAzureBlend, luminousCyan, 1.0 - local.y * 0.55);
+          color += causticTint * bottomFocus * (0.26 + 0.16 * strength);
+
+          vec3 L1 = normalize(vec3(-0.42, -0.56, 0.71));
+          vec3 H1 = normalize(L1 + vec3(0.0, 0.0, 1.0));
+          float spec1 = pow(max(dot(N1, H1), 0.0), 46.0) * 0.72;
+          float specSoft = pow(max(dot(N1, H1), 0.0), 9.0) * 0.14;
+
+          vec3 L2 = normalize(vec3(0.48, 0.62, 0.62));
+          vec3 H2 = normalize(L2 + vec3(0.0, 0.0, 1.0));
+          float spec2 = pow(max(dot(N1, H2), 0.0), 28.0) * 0.24;
+
+          color += vec3(1.0) * (spec1 + specSoft + spec2);
+
+          float rimLine = smoothstep(0.91, 0.985, rClamped) * (1.0 - smoothstep(0.985, 1.0, rClamped));
+          color = mix(color, vec3(0.92, 0.965, 1.0), rimLine * 0.56);
+
+          gl_FragColor = vec4(mix(bg, color, sphereMask), 1.0);
+        }
+      `;
+
+      function initWebGL() {
+        try {
+          gl = glassCanvas.getContext("webgl", {
+            alpha: false,
+            antialias: true,
+            preserveDrawingBuffer: true
+          });
+          if (!gl) return false;
+
+          const compile = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+              gl.deleteShader(sh);
+              return null;
+            }
+            return sh;
+          };
+
+          const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+          const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+          if (!vs || !fs) {
+            gl = null;
+            return false;
+          }
+
+          glProgram = gl.createProgram();
+          gl.attachShader(glProgram, vs);
+          gl.attachShader(glProgram, fs);
+          gl.linkProgram(glProgram);
+          gl.deleteShader(vs);
+          gl.deleteShader(fs);
+
+          if (!gl.getProgramParameter(glProgram, gl.LINK_STATUS)) {
+            gl = null;
+            return false;
+          }
+
+          gl.useProgram(glProgram);
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+            gl.STATIC_DRAW
+          );
+
+          const aPos = gl.getAttribLocation(glProgram, "a_pos");
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+          glTexture = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, glTexture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          texW = 0;
+          texH = 0;
+
+          glUniforms = {
+            u_scene: gl.getUniformLocation(glProgram, "u_scene"),
+            u_res: gl.getUniformLocation(glProgram, "u_res"),
+            u_orbPos: gl.getUniformLocation(glProgram, "u_orbPos"),
+            u_orbRad: gl.getUniformLocation(glProgram, "u_orbRad"),
+            u_refract: gl.getUniformLocation(glProgram, "u_refract"),
+            u_stretch: gl.getUniformLocation(glProgram, "u_stretch"),
+            u_stretchAngle: gl.getUniformLocation(glProgram, "u_stretchAngle")
+          };
+
+          gl.uniform1i(glUniforms.u_scene, 0);
+          return true;
+        } catch (err) {
+          gl = null;
+          return false;
+        }
+      }
+
+      glassCanvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        gl = null;
+      });
+
+      glassCanvas.addEventListener("webglcontextrestored", () => {
+        initWebGL();
+      });
+
+      const centerpieceBadge = document.getElementById("centerpieceBadge");
+
+      function updateCenterpieceBadgeDOM() {
+        const u = getScrollProgress();
+        const badgeAlpha = smoothstep(0.66, 0.96, u) * (1 - sim.dragBoost.val * 0.85);
+        const badgeSize = sim.pcMode ? 40 : 36;
+        centerpieceBadge.style.width = `${badgeSize}px`;
+        centerpieceBadge.style.height = `${badgeSize}px`;
+        centerpieceBadge.style.left = `${sim.x.val}px`;
+        centerpieceBadge.style.top = `${sim.y.val}px`;
+        centerpieceBadge.style.opacity = badgeAlpha.toFixed(3);
+      }
+
+      function renderGlassCanvas(scale) {
+        const m = getLayoutMetrics();
+        const pxW = Math.round(m.w * scale);
+        const pxH = Math.round(m.h * scale);
+
+        if (glassCanvas.width !== pxW || glassCanvas.height !== pxH) {
+          glassCanvas.width = pxW;
+          glassCanvas.height = pxH;
+        }
+
+        renderSceneToCanvas(scale);
+
+        const orbR = radiusCurve();
+        const refractNorm = clamp(sim.refractPct / 100, 0, 1);
+
+        if (gl) {
+          gl.viewport(0, 0, pxW, pxH);
+          gl.useProgram(glProgram);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, glTexture);
+
+          if (texW !== pxW || texH !== pxH) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+            texW = pxW;
+            texH = pxH;
+          } else {
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+          }
+
+          gl.uniform2f(glUniforms.u_res, m.w, m.h);
+          gl.uniform2f(glUniforms.u_orbPos, sim.x.val, sim.y.val);
+          gl.uniform1f(glUniforms.u_orbRad, orbR);
+          gl.uniform1f(glUniforms.u_refract, refractNorm);
+          gl.uniform1f(glUniforms.u_stretch, sim.stretch.val);
+          gl.uniform1f(glUniforms.u_stretchAngle, sim.stretchAngle);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        } else {
+          const ctx = glassCanvas.getContext("2d", { alpha: false });
+          ctx.drawImage(sceneCanvas, 0, 0);
+
+          ctx.save();
+          ctx.scale(scale, scale);
+
+          const shGrad = ctx.createRadialGradient(
+            sim.x.val,
+            sim.y.val + orbR * 0.14,
+            orbR * 0.2,
+            sim.x.val,
+            sim.y.val + orbR * 0.14,
+            orbR * 1.15
+          );
+          shGrad.addColorStop(0, "rgba(17, 19, 24, 0.09)");
+          shGrad.addColorStop(1, "rgba(17, 19, 24, 0)");
+          ctx.fillStyle = shGrad;
+          ctx.beginPath();
+          ctx.arc(sim.x.val, sim.y.val + orbR * 0.14, orbR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sim.x.val, sim.y.val, orbR, 0, Math.PI * 2);
+          ctx.clip();
+
+          const mag = 1.0 + 0.36 * refractNorm;
+          const srcR = orbR / mag;
+          const sx = (sim.x.val - srcR) * scale;
+          const sy = (sim.y.val - srcR) * scale;
+          const sw = srcR * 2 * scale;
+          ctx.drawImage(sceneCanvas, sx, sy, sw, sw, sim.x.val - orbR, sim.y.val - orbR, orbR * 2, orbR * 2);
+
+          const cGrad = ctx.createRadialGradient(
+            sim.x.val,
+            sim.y.val + orbR * 0.58,
+            orbR * 0.15,
+            sim.x.val,
+            sim.y.val + orbR * 0.45,
+            orbR * 0.95
+          );
+          cGrad.addColorStop(0, "rgba(46, 88, 88, 0.24)");
+          cGrad.addColorStop(0.45, "rgba(0, 102, 255, 0.20)");
+          cGrad.addColorStop(0.75, "rgba(56, 189, 248, 0.10)");
+          cGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = cGrad;
+          ctx.fillRect(sim.x.val - orbR, sim.y.val - orbR, orbR * 2, orbR * 2);
+
+          const hGrad = ctx.createRadialGradient(
+            sim.x.val - orbR * 0.36,
+            sim.y.val - orbR * 0.42,
+            2,
+            sim.x.val - orbR * 0.36,
+            sim.y.val - orbR * 0.42,
+            orbR * 0.55
+          );
+          hGrad.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+          hGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = hGrad;
+          ctx.fillRect(sim.x.val - orbR, sim.y.val - orbR, orbR * 2, orbR * 2);
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sim.x.val, sim.y.val, orbR - 0.8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        }
+
+        updateCenterpieceBadgeDOM();
+      }
+
+      const topDock = document.getElementById("top-dock");
+      const deviceScaler = document.getElementById("deviceScaler");
+      const oledScreen = document.getElementById("oledScreen");
+      const btnReset = document.getElementById("btnReset");
+      const btnPcMode = document.getElementById("btn-pc-mode");
+      const btnPcLabel = document.getElementById("btnPcLabel");
+      const btnFull = document.getElementById("btnFull");
+      const btnExitFull = document.getElementById("btnExitFull");
+      const refractSlider = document.getElementById("refractSlider");
+      const refractVal = document.getElementById("refractVal");
+      const exploreBackdrop = document.getElementById("exploreBackdrop");
+      const sheetTitle = document.getElementById("sheetTitle");
+      const sheetSub = document.getElementById("sheetSub");
+      const sheetDesc = document.getElementById("sheetDesc");
+      const btnCloseSheet = document.getElementById("btnCloseSheet");
+      const statusToast = document.getElementById("statusToast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        statusToast.textContent = msg;
+        statusToast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          statusToast.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function updateToolbarUI() {
+        btnPcMode.classList.toggle("is-active", sim.pcMode);
+        btnPcMode.setAttribute("aria-pressed", String(sim.pcMode));
+        btnPcLabel.textContent = sim.pcMode ? "Mobile" : "PC Mode";
+      }
+
+      function screenToLogical(clientX, clientY) {
+        const rect = oledScreen.getBoundingClientRect();
+        const m = getLayoutMetrics();
+        return {
+          x: ((clientX - rect.left) / rect.width) * m.w,
+          y: ((clientY - rect.top) / rect.height) * m.h
+        };
+      }
+
+      function pointInRect(px, py, r) {
+        return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+      }
+
+      function openPreviewSheet(title, sub, desc) {
+        sheetTitle.textContent = title;
+        sheetSub.textContent = sub;
+        sheetDesc.textContent = desc;
+        exploreBackdrop.classList.add("is-open");
+        btnCloseSheet.focus();
+      }
+
+      oledScreen.addEventListener("pointerdown", (e) => {
+        if (exploreBackdrop.classList.contains("is-open")) return;
+        const pt = screenToLogical(e.clientX, e.clientY);
+        const u = getScrollProgress();
+
+        if (u > 0.78) {
+          if (pointInRect(pt.x, pt.y, sim.btnExploreRect)) {
+            openPreviewSheet(
+              "TritonOS 2.0",
+              "Public Interactive Preview",
+              "Experience spatial refraction, fluid typography, and adaptive mobile-to-desktop continuity directly in your browser."
+            );
+            return;
+          }
+          if (pointInRect(pt.x, pt.y, sim.btnSignInRect)) {
+            openPreviewSheet(
+              "TritonOS ID",
+              "Unified Spatial Identity · Preview",
+              "Your workspace, preferences, and spatial continuity stay synchronized across every TritonOS display."
+            );
+            return;
+          }
+        }
+
+        oledScreen.setPointerCapture(e.pointerId);
+        sim.isDragging = true;
+        sim.pointerDownPos = { x: pt.x, y: pt.y };
+        sim.pointerDownTime = performance.now();
+
+        const orbR = radiusCurve();
+        const dist = Math.hypot(pt.x - sim.x.val, pt.y - sim.y.val);
+        if (dist <= orbR * 1.15) {
+          sim.grabOffsetX = sim.x.val - pt.x;
+          sim.grabOffsetY = sim.y.val - pt.y;
+        } else {
+          sim.grabOffsetX = 0;
+          sim.grabOffsetY = 0;
+        }
+
+        sim.pointerX = pt.x + sim.grabOffsetX;
+        sim.pointerY = pt.y + sim.grabOffsetY;
+      });
+
+      oledScreen.addEventListener("pointermove", (e) => {
+        if (!sim.isDragging) return;
+        const pt = screenToLogical(e.clientX, e.clientY);
+        sim.pointerX = pt.x + sim.grabOffsetX;
+        sim.pointerY = pt.y + sim.grabOffsetY;
+      });
+
+      function releasePointer(e) {
+        if (!sim.isDragging) return;
+        const elapsed = performance.now() - sim.pointerDownTime;
+        const moved = Math.hypot(
+          sim.pointerX - sim.grabOffsetX - sim.pointerDownPos.x,
+          sim.pointerY - sim.grabOffsetY - sim.pointerDownPos.y
+        );
+
+        if (elapsed < 320 && moved < 10 && getScrollProgress() < 0.25) {
+          sim.tapLaunched = true;
+        }
+
+        sim.isDragging = false;
+        try {
+          if (e && e.pointerId !== undefined) {
+            oledScreen.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+      }
+
+      oledScreen.addEventListener("pointerup", releasePointer);
+      oledScreen.addEventListener("pointercancel", releasePointer);
+
+      function triggerReset() {
+        exploreBackdrop.classList.remove("is-open");
+        resetSimulation(20261129);
+        updateToolbarUI();
+        showToast("Reset to welcome screen");
+      }
+
+      btnReset.addEventListener("click", triggerReset);
+
+      btnPcMode.addEventListener("click", () => {
+        sim.pcMode = !sim.pcMode;
+        document.body.classList.toggle("is-pc-mode", sim.pcMode);
+        exploreBackdrop.classList.remove("is-open");
+        resetSimulation(20261129);
+        updateViewportScale();
+        updateToolbarUI();
+      });
+
+      function setFullscreen(flag) {
+        document.body.classList.toggle("is-fullscreen", flag);
+        btnFull.setAttribute("aria-pressed", String(flag));
+        updateViewportScale();
+      }
+
+      btnFull.addEventListener("click", () => setFullscreen(!document.body.classList.contains("is-fullscreen")));
+      btnExitFull.addEventListener("click", () => setFullscreen(false));
+
+      function setRefractPct(val) {
+        sim.refractPct = clamp(val, 0, 100);
+        refractSlider.value = String(sim.refractPct);
+        refractVal.textContent = `${sim.refractPct}%`;
+        refractSlider.setAttribute("aria-valuetext", `${sim.refractPct} percent`);
+      }
+
+      refractSlider.addEventListener("input", () => {
+        setRefractPct(parseInt(refractSlider.value, 10));
+      });
+
+      refractSlider.addEventListener("dblclick", () => {
+        setRefractPct(55);
+      });
+
+      btnCloseSheet.addEventListener("click", () => exploreBackdrop.classList.remove("is-open"));
+      exploreBackdrop.addEventListener("click", (e) => {
+        if (e.target === exploreBackdrop) exploreBackdrop.classList.remove("is-open");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "f" || e.key === "F") {
+          setFullscreen(!document.body.classList.contains("is-fullscreen"));
+        } else if (e.key === "r" || e.key === "R") {
+          triggerReset();
+        } else if (e.key === "Escape") {
+          if (exploreBackdrop.classList.contains("is-open")) {
+            exploreBackdrop.classList.remove("is-open");
+          } else if (document.body.classList.contains("is-fullscreen")) {
+            setFullscreen(false);
+          }
+        }
+      });
+
+      let liveRenderScale = 2;
+
+      function updateViewportScale() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isFull = document.body.classList.contains("is-fullscreen");
+
+        let scale = 1;
+        if (isFull) {
+          const m = getLayoutMetrics();
+          scale = Math.min(vw / m.w, vh / m.h);
+          deviceScaler.style.marginTop = "0px";
+        } else {
+          const dockRect = topDock.getBoundingClientRect();
+          const topClearance = Math.max(54, Math.ceil(dockRect.bottom + 10));
+          const bottomMargin = 12;
+          const availW = vw - 20;
+          const availH = Math.max(240, vh - topClearance - bottomMargin);
+
+          const outerW = sim.pcMode ? 1148 : 414;
+          const outerH = sim.pcMode ? 835 : 900;
+          scale = Math.min(1, availW / outerW, availH / outerH);
+          const scaledH = outerH * scale;
+          const extraY = Math.max(0, (availH - scaledH) * 0.5);
+          deviceScaler.style.marginTop = `${topClearance + extraY}px`;
+        }
+
+        document.documentElement.style.setProperty("--device-scale", scale.toFixed(4));
+        liveRenderScale = Math.min(window.devicePixelRatio || 1, 2.5);
+      }
+
+      window.addEventListener("resize", updateViewportScale);
+
+      let lastTimestamp = 0;
+      let accumulator = 0;
+      const FIXED_DT = 1 / 60;
+
+      function animationLoop(now) {
+        if (!lastTimestamp) lastTimestamp = now;
+        const frameDt = Math.min((now - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = now;
+
+        accumulator += frameDt;
+        while (accumulator >= FIXED_DT) {
+          stepSimulation(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+        renderGlassCanvas(liveRenderScale);
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      window.addEventListener("load", () => {
+        buildIconAtlas();
+        initWebGL();
+        resetSimulation(20261129);
+        updateViewportScale();
+        updateToolbarUI();
+        setTimeout(updateViewportScale, 120);
+        requestAnimationFrame(animationLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
